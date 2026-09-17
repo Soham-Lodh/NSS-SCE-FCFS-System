@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "Volunteer": {
+      "title": "Volunteer",
+      "description": "Master student volunteer record at KIIT",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "rollNo": { "type": "string", "pattern": "^[0-9]{5,15}$" },
+        "email": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 25 },
+        "year": { "type": "string", "enum": ["1st Year", "2nd Year", "3rd Year", "4th Year"] },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "domain": { "type": "string", "maxLength": 50 },
+        "project": { "type": "string", "maxLength": 50 },
+        "hostelName": { "type": "string", "maxLength": 50 },
+        "hostelEmail": { "type": "string", "maxLength": 100 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["name", "rollNo", "email", "phone", "year", "gender", "domain", "project"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "NSS SCE KIIT Event with FCFS registration window",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "eventStartAt": { "type": "string" },
+        "fcfsStartAt": { "type": "string" },
+        "fcfsEndAt": { "type": "string" },
+        "status": { "type": "string", "enum": ["UPCOMING", "ACTIVE", "CLOSED", "ARCHIVED"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "archivedAt": { "type": "string" }
+      },
+      "required": ["name", "fcfsStartAt", "fcfsEndAt", "status"]
+    },
+    "EventProjectTarget": {
+      "title": "EventProjectTarget",
+      "description": "Target selection count guidelines for event",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string" },
+        "project": { "type": "string" },
+        "year": { "type": "string" },
+        "targetCount": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["eventId", "project", "year", "targetCount"]
+    },
+    "EventCustomField": {
+      "title": "EventCustomField",
+      "description": "Custom questionnaire field for event",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string" },
+        "label": { "type": "string", "maxLength": 200 },
+        "fieldKey": { "type": "string", "maxLength": 100 },
+        "fieldType": { "type": "string", "enum": ["text", "textarea", "number", "email", "phone", "select", "radio", "checkbox", "date"] },
+        "required": { "type": "boolean" },
+        "options": { "type": "array" },
+        "validationRegex": { "type": "string" },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["eventId", "label", "fieldKey", "fieldType"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "FCFS Registration record linking volunteer and event",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string" },
+        "volunteerId": { "type": "string" },
+        "submittedAt": { "type": "string" },
+        "status": { "type": "string", "enum": ["REGISTERED", "SELECTED", "REJECTED", "WAITLISTED"] },
+        "selected": { "type": "boolean" },
+        "selectedAt": { "type": "string" },
+        "selectedBy": { "type": "string" },
+        "customData": { "type": "object" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["eventId", "volunteerId", "submittedAt", "status", "selected"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Administrative audit trail entry",
+      "type": "object",
+      "properties": {
+        "adminId": { "type": "string" },
+        "action": { "type": "string" },
+        "resourceType": { "type": "string" },
+        "resourceId": { "type": "string" },
+        "metadata": { "type": "object" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["adminId", "action", "resourceType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/volunteers/{rollNo}": {
+      "schema": "Volunteer",
+      "description": "Master student volunteers indexed by normalized Roll Number"
+    },
+    "/events/{eventId}": {
+      "schema": "Event",
+      "description": "Events organized with FCFS timing"
+    },
+    "/eventProjectTargets/{targetId}": {
+      "schema": "EventProjectTarget",
+      "description": "Informational quotas per event, project, and year"
+    },
+    "/eventCustomFields/{fieldId}": {
+      "schema": "EventCustomField",
+      "description": "Dynamic form questions per event"
+    },
+    "/registrations/{registrationId}": {
+      "schema": "Registration",
+      "description": "FCFS registration records indexed deterministically by {eventId}_{volunteerId}"
+    },
+    "/adminAuditLogs/{logId}": {
+      "schema": "AdminAuditLog",
+      "description": "Security audit ledger for administrator actions"
+    }
+  }
+}

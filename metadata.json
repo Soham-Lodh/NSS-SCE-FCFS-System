@@ -1,0 +1,6 @@
+{
+  "name": "NSS SCE KIIT FCFS System",
+  "description": "Operational FCFS event registration and participant-management platform for NSS SCE KIIT",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
