@@ -15,7 +15,7 @@ interface AdminHeaderProps {
   onLogout: () => void;
 }
 
-export const AdminHeader: React.FC<AdminHeaderProps> = ({ username = 'NSS-SCE-KIIT', onLogout }) => {
+export const AdminHeader: React.FC<AdminHeaderProps> = ({ username = 'Admin', onLogout }) => {
   const location = useLocation();
   const navigate = useNavigate();
 

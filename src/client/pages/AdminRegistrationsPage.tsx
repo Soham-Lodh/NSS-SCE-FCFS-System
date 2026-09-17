@@ -165,7 +165,7 @@ export const AdminRegistrationsPage: React.FC<AdminRegistrationsPageProps> = ({ 
         year: yearFilter,
         gender: genderFilter,
         domain: domainFilter,
-        selected: selectedFilter === 'ALL' ? undefined : selectedFilter === 'TRUE',
+        selected: true,
         search: debouncedSearch
       });
     } catch (err: any) {
@@ -232,20 +232,20 @@ export const AdminRegistrationsPage: React.FC<AdminRegistrationsPageProps> = ({ 
               onClick={() => handleExport('xlsx')}
               disabled={exporting || registrations.length === 0}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
-              title="Download Excel Workbook"
+              title="Download Excel Workbook (Selected Volunteers Only)"
             >
               {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
-              <span>Export XLSX</span>
+              <span>Export Selected (XLSX)</span>
             </button>
 
             <button
               onClick={() => handleExport('csv')}
               disabled={exporting || registrations.length === 0}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
-              title="Download CSV"
+              title="Download CSV (Selected Volunteers Only)"
             >
               <Download className="w-4 h-4 text-slate-500" />
-              <span>Export CSV</span>
+              <span>Export Selected (CSV)</span>
             </button>
           </div>
         </div>

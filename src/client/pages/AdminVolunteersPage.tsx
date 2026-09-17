@@ -151,16 +151,22 @@ export const AdminVolunteersPage: React.FC<AdminVolunteersPageProps> = ({ onLogo
     }
   };
 
-  const handleArchive = async (id: string, name: string) => {
-    if (!window.confirm(`Are you sure you want to archive volunteer "${name}"? Historical registrations will remain preserved.`)) {
-      return;
-    }
+  const [volunteerToArchive, setVolunteerToArchive] = useState<{ id: string; name: string } | null>(null);
+  const [archiving, setArchiving] = useState<boolean>(false);
+  const [archiveError, setArchiveError] = useState<string | null>(null);
 
+  const confirmArchive = async () => {
+    if (!volunteerToArchive) return;
     try {
-      await api.archiveVolunteer(id);
+      setArchiving(true);
+      setArchiveError(null);
+      await api.archiveVolunteer(volunteerToArchive.id);
+      setVolunteerToArchive(null);
       loadVolunteers();
     } catch (err: any) {
-      alert(err.message || 'Failed to archive volunteer');
+      setArchiveError(err.message || 'Failed to archive volunteer');
+    } finally {
+      setArchiving(false);
     }
   };
 
@@ -327,8 +333,11 @@ export const AdminVolunteersPage: React.FC<AdminVolunteersPageProps> = ({ onLogo
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            onClick={() => handleArchive(v.id, v.name)}
-                            className="p-1 rounded text-slate-400 hover:text-[#E53624] hover:bg-red-50 transition-colors"
+                            onClick={() => {
+                              setArchiveError(null);
+                              setVolunteerToArchive({ id: v.id, name: v.name });
+                            }}
+                            className="p-1 rounded text-slate-400 hover:text-[#E53624] hover:bg-red-50 transition-colors cursor-pointer"
                             title="Archive Volunteer"
                           >
                             <Archive className="w-3.5 h-3.5" />
@@ -553,6 +562,68 @@ export const AdminVolunteersPage: React.FC<AdminVolunteersPageProps> = ({ onLogo
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* ARCHIVE CONFIRMATION MODAL */}
+      <Modal
+        isOpen={!!volunteerToArchive}
+        onClose={() => {
+          if (!archiving) {
+            setVolunteerToArchive(null);
+            setArchiveError(null);
+          }
+        }}
+        title="Archive Volunteer"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-slate-600">
+            Are you sure you want to archive volunteer{' '}
+            <strong className="text-slate-900 font-semibold">"{volunteerToArchive?.name}"</strong>?
+          </p>
+          <p className="text-[11px] text-slate-500 bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-amber-900">
+            Historical registrations will remain preserved in the audit log, but the volunteer will be marked as inactive.
+          </p>
+
+          {archiveError && (
+            <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-[#E53624] shrink-0" />
+              <span>{archiveError}</span>
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-slate-100 flex justify-end gap-2">
+            <button
+              type="button"
+              disabled={archiving}
+              onClick={() => {
+                setVolunteerToArchive(null);
+                setArchiveError(null);
+              }}
+              className="px-3.5 py-2 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={archiving}
+              onClick={confirmArchive}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#E53624] hover:bg-red-700 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {archiving ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Archiving...</span>
+                </>
+              ) : (
+                <>
+                  <Archive className="w-3.5 h-3.5" />
+                  <span>Archive Volunteer</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

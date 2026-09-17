@@ -2,16 +2,15 @@ import bcrypt from 'bcryptjs';
 import { signAdminToken, verifyAdminToken, AdminJwtPayload } from '../auth/jwt.ts';
 import { db } from '../db/index.ts';
 
-// Configured credentials:
-// Admin ID: NSS-SCE-KIIT
-// Password: NssSceKiit@123
-const DEFAULT_ADMIN_USERNAME = 'NSS-SCE-KIIT';
-const DEFAULT_ADMIN_PASSWORD = 'NssSceKiit@123';
-
 export class AdminAuthService {
   static async login(username: string, password: string): Promise<{ success: boolean; token?: string; error?: string }> {
-    const expectedUser = (process.env.ADMIN_USERNAME || DEFAULT_ADMIN_USERNAME).trim();
-    const expectedPass = (process.env.ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD).trim();
+    const expectedUser = process.env.ADMIN_USERNAME?.trim();
+    const expectedPass = process.env.ADMIN_PASSWORD?.trim();
+
+    if (!expectedUser || !expectedPass) {
+      console.error('[AdminAuthService] Error: ADMIN_USERNAME or ADMIN_PASSWORD environment variable is not configured.');
+      return { success: false, error: 'Server authentication configuration error. Please contact administrator.' };
+    }
 
     if (!username || !password) {
       return { success: false, error: 'Invalid username or password' };

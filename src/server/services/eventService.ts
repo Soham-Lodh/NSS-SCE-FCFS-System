@@ -1,5 +1,5 @@
 import { db } from '../db/index.ts';
-import { Event, EventProjectTarget, EventCustomField } from '../db/schema.ts';
+import type { Event, EventProjectTarget, EventCustomField } from '../db/schema.ts';
 import { eventSchema } from '../validation/schemas.ts';
 
 export class EventService {

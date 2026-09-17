@@ -1,6 +1,13 @@
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'nss-sce-kiit-fcfs-secure-jwt-token-key-2026';
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is not defined.');
+  }
+  return secret;
+}
+
 const JWT_EXPIRES_IN = '8h';
 
 export interface AdminJwtPayload {
@@ -17,12 +24,12 @@ export function signAdminToken(username: string): string {
     username,
     role: 'admin'
   };
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: JWT_EXPIRES_IN });
 }
 
 export function verifyAdminToken(token: string): AdminJwtPayload | null {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as AdminJwtPayload;
+    const decoded = jwt.verify(token, getJwtSecret()) as AdminJwtPayload;
     if (decoded.role !== 'admin') return null;
     return decoded;
   } catch {

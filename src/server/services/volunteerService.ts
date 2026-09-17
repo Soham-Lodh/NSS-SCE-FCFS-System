@@ -1,5 +1,5 @@
 import { db } from '../db/index.ts';
-import { Volunteer } from '../db/schema.ts';
+import type { Volunteer } from '../db/schema.ts';
 import {
   volunteerSchema,
   normalizePhoneNumber,

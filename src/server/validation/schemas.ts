@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { EventCustomField } from '../db/schema.ts';
+import type { EventCustomField } from '../db/schema.ts';
 import {
   CORE_YEARS,
   CORE_GENDERS,

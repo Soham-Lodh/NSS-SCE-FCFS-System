@@ -9,7 +9,6 @@ import {
   Users,
   Calendar,
   CheckSquare,
-  Award,
   Plus,
   FileSpreadsheet,
   ArrowRight,
@@ -94,7 +93,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onLogout
         </div>
 
         {/* Real DB Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center gap-4">
             <div className="w-12 h-12 bg-blue-50 text-[#2E3976] rounded-lg flex items-center justify-center">
               <Users className="w-6 h-6" />
@@ -119,34 +118,6 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onLogout
               </p>
               <p className="text-2xl font-bold text-slate-900 mt-0.5">
                 {stats?.totalEvents ?? 0}
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center gap-4">
-            <div className="w-12 h-12 bg-indigo-50 text-indigo-700 rounded-lg flex items-center justify-center">
-              <CheckSquare className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Total Registrations
-              </p>
-              <p className="text-2xl font-bold text-slate-900 mt-0.5">
-                {stats?.totalRegistrations ?? 0}
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center gap-4">
-            <div className="w-12 h-12 bg-emerald-50 text-emerald-700 rounded-lg flex items-center justify-center">
-              <Award className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Total Selected
-              </p>
-              <p className="text-2xl font-bold text-emerald-700 mt-0.5">
-                {stats?.totalSelected ?? 0}
               </p>
             </div>
           </div>

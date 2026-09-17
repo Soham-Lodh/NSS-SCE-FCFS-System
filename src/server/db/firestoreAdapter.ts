@@ -576,32 +576,89 @@ export class FirestoreAdapter {
   async deleteEvent(id: string): Promise<boolean> {
     const docRef = doc(this.db, 'events', id);
     const snap = await getDoc(docRef);
-    if (!snap.exists()) return false;
+    const eventExists = snap.exists();
 
-    const batch = writeBatch(this.db);
+    // Collect all documents to delete deduplicated by document path
+    const docsToDelete = new Map<string, any>();
 
-    // 1. Delete event document
-    batch.delete(docRef);
+    if (eventExists) {
+      docsToDelete.set(docRef.path, docRef);
+    }
 
-    // 2. Delete related event project targets
-    const tgtSnap = await getDocs(query(collection(this.db, 'eventProjectTargets'), where('eventId', '==', id)));
-    tgtSnap.forEach(d => batch.delete(d.ref));
-    const tgtSnap2 = await getDocs(query(collection(this.db, 'eventProjectTargets'), where('event_id', '==', id)));
-    tgtSnap2.forEach(d => batch.delete(d.ref));
+    // 1. Delete related event project targets
+    try {
+      const tgtSnap1 = await getDocs(query(collection(this.db, 'eventProjectTargets'), where('eventId', '==', id)));
+      tgtSnap1.forEach(d => docsToDelete.set(d.ref.path, d.ref));
+    } catch (e) {
+      console.warn('Error querying eventProjectTargets by eventId:', e);
+    }
+    try {
+      const tgtSnap2 = await getDocs(query(collection(this.db, 'eventProjectTargets'), where('event_id', '==', id)));
+      tgtSnap2.forEach(d => docsToDelete.set(d.ref.path, d.ref));
+    } catch (e) {
+      console.warn('Error querying eventProjectTargets by event_id:', e);
+    }
 
-    // 3. Delete related event custom fields
-    const cfSnap = await getDocs(query(collection(this.db, 'eventCustomFields'), where('eventId', '==', id)));
-    cfSnap.forEach(d => batch.delete(d.ref));
-    const cfSnap2 = await getDocs(query(collection(this.db, 'eventCustomFields'), where('event_id', '==', id)));
-    cfSnap2.forEach(d => batch.delete(d.ref));
+    // 2. Delete related event custom fields
+    try {
+      const cfSnap1 = await getDocs(query(collection(this.db, 'eventCustomFields'), where('eventId', '==', id)));
+      cfSnap1.forEach(d => docsToDelete.set(d.ref.path, d.ref));
+    } catch (e) {
+      console.warn('Error querying eventCustomFields by eventId:', e);
+    }
+    try {
+      const cfSnap2 = await getDocs(query(collection(this.db, 'eventCustomFields'), where('event_id', '==', id)));
+      cfSnap2.forEach(d => docsToDelete.set(d.ref.path, d.ref));
+    } catch (e) {
+      console.warn('Error querying eventCustomFields by event_id:', e);
+    }
 
-    // 4. Delete related registrations
-    const regSnap = await getDocs(query(collection(this.db, 'registrations'), where('eventId', '==', id)));
-    regSnap.forEach(d => batch.delete(d.ref));
-    const regSnap2 = await getDocs(query(collection(this.db, 'registrations'), where('event_id', '==', id)));
-    regSnap2.forEach(d => batch.delete(d.ref));
+    // 3. Delete all related participant registrations (members who signed up for this event)
+    try {
+      const regSnap1 = await getDocs(query(collection(this.db, 'registrations'), where('eventId', '==', id)));
+      regSnap1.forEach(d => docsToDelete.set(d.ref.path, d.ref));
+    } catch (e) {
+      console.warn('Error querying registrations by eventId:', e);
+    }
+    try {
+      const regSnap2 = await getDocs(query(collection(this.db, 'registrations'), where('event_id', '==', id)));
+      regSnap2.forEach(d => docsToDelete.set(d.ref.path, d.ref));
+    } catch (e) {
+      console.warn('Error querying registrations by event_id:', e);
+    }
 
-    await batch.commit();
+    // Comprehensive fallback: scan registrations collection for any document belonging to this event
+    // (e.g. document ID starting with `${id}_` or matching eventId / event_id properties)
+    try {
+      const allRegsSnap = await getDocs(collection(this.db, 'registrations'));
+      allRegsSnap.forEach(d => {
+        const data = d.data() as any;
+        if (
+          d.id.startsWith(`${id}_`) ||
+          data.eventId === id ||
+          data.event_id === id
+        ) {
+          docsToDelete.set(d.ref.path, d.ref);
+        }
+      });
+    } catch (e) {
+      console.warn('Error scanning registrations collection:', e);
+    }
+
+    if (!eventExists && docsToDelete.size === 0) {
+      return false;
+    }
+
+    // 4. Safely execute deletions in batches of 400 (under Firestore limit of 500)
+    const allRefs = Array.from(docsToDelete.values());
+    const CHUNK_SIZE = 400;
+    for (let i = 0; i < allRefs.length; i += CHUNK_SIZE) {
+      const batch = writeBatch(this.db);
+      const chunk = allRefs.slice(i, i + CHUNK_SIZE);
+      chunk.forEach(ref => batch.delete(ref));
+      await batch.commit();
+    }
+
     return true;
   }
 
@@ -1042,7 +1099,7 @@ export class FirestoreAdapter {
   ): Promise<RegistrationWithVolunteer[]> {
     const res = await this.getRegistrations({
       eventId,
-      selected: filters?.selected !== undefined ? filters.selected : undefined,
+      selected: true,
       project: filters?.project,
       year: filters?.year,
       domain: filters?.domain,
@@ -1050,7 +1107,7 @@ export class FirestoreAdapter {
       search: filters?.search,
       limit: 10000
     });
-    return res.registrations;
+    return res.registrations.filter(r => r.selected === true);
   }
 
 
